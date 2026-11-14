@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Host · {{ quiz.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body class="qhost">
+  <div class="flag"></div>
+  <header class="hbar">
+    <h1>{{ quiz.title }}</h1>
+    <div class="hmini" id="mini" hidden>
+      <div class="hmini-qr" id="qr-mini"></div>
+      <div><small>Join at</small><b class="hurl"></b><small>with code <b>{{ code }}</b></small></div>
+    </div>
+  </header>
+
+  <main class="hstage">
+    <section id="v-lobby" class="hview">
+      <div class="hjoin">
+        <div class="hqr" id="qr-big"></div>
+        <div class="hjoin-text">
+          <p class="hkicker">Scan to join, or go to</p>
+          <p class="hurl big"></p>
+          <p class="hkicker">and enter the code</p>
+          <p class="hcode">{{ code }}</p>
+        </div>
+      </div>
+      <div class="hplayers">
+        <h2><span id="count">0</span> <span id="count-word">players</span></h2>
+        <ul class="hchips" id="names"></ul>
+        <p class="hempty" id="names-empty">Waiting for the first player…</p>
+      </div>
+    </section>
+
+    <section id="v-question" class="hview" hidden>
+      <div class="hqhead">
+        <span class="hqnum" id="qnum"></span>
+        <div class="htimer" id="timer" role="timer"><span id="secs"></span></div>
+      </div>
+      <h2 class="hqtext" id="qtext"></h2>
+      <ol class="hanswers" id="answers"></ol>
+      <p class="hstatus" id="status"></p>
+    </section>
+
+    <section id="v-board" class="hview" hidden>
+      <h2 class="htitle">Leaderboard</h2>
+      <ol class="hboard" id="board"></ol>
+    </section>
+
+    <section id="v-final" class="hview" hidden>
+      <h2 class="htitle">Final results</h2>
+      <div class="hpodium" id="podium"></div>
+      <ol class="hboard rest" id="rest"></ol>
+    </section>
+  </main>
+
+  <footer class="hcontrols">
+    <span class="hhint">Space or → for next · F for full screen</span>
+    <button class="hbtn ghost" id="restart" hidden>Play again</button>
+    <button class="hbtn ghost" id="fs">Full screen</button>
+    <button class="hbtn" id="next">Start</button>
+  </footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    window.QUIZ = {{ {"state": url_for("quiz.api_state") ~ "?as=host","host": url_for("quiz.api_host"),
+                      "join": join_url} | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='quiz_host.js') }}"></script>
+</body>
+</html>

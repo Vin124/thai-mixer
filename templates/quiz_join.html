@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>Join · {{ quiz.title }}</title>
+</head>
+<body>
+  <div class="flag"></div>
+  <main class="wrap">
+    <div class="hero">
+      <div class="emoji">🧠</div>
+      <h1>{{ quiz.title }}</h1>
+      <p class="sub">Live quiz · code <strong>{{ code }}</strong></p>
+    </div>
+
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('quiz.join') }}"
+          onsubmit="this.querySelector('button').disabled = true">
+      <label class="field">
+        <span>Your nickname</span>
+        <input class="input" name="name" value="{{ name or '' }}" maxlength="{{ name_max }}"
+               autocomplete="nickname" autocapitalize="words" placeholder="What the big screen calls you"
+               required autofocus>
+      </label>
+      <button class="btn" type="submit">Join the quiz →</button>
+    </form>
+    <p class="sub">Answers go from your phone; the questions are on the big screen.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{{ quiz.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body class="qplay">
+  <div class="flag"></div>
+  <header class="ptop">
+    <b id="me-name">{{ player.name }}</b>
+    <span id="me-score" class="pscore"></span>
+  </header>
+
+  <main class="pmain" aria-live="polite">
+    <section id="p-wait" class="pview">
+      <div class="pemoji" aria-hidden="true">🎉</div>
+      <h1>You're in!</h1>
+      <p class="sub">Watch the big screen. The quiz starts soon.</p>
+    </section>
+
+    <section id="p-read" class="pview" hidden>
+      <p class="pnum" id="p-num"></p>
+      <h1 class="ptext" id="p-text"></h1>
+      <p class="sub">Answers open in <b id="p-opens"></b></p>
+    </section>
+
+    <section id="p-answer" class="pview top" hidden>
+      <p class="pnum" id="p-num2"></p>
+      <p class="pq" id="p-text2"></p>
+      <div class="pbar" aria-hidden="true"><i id="p-bar"></i></div>
+      <div class="pgrid" id="p-buttons"></div>
+    </section>
+
+    <section id="p-locked" class="pview" hidden>
+      <div class="pemoji" aria-hidden="true">🔒</div>
+      <h1 id="p-locked-head">Locked in</h1>
+      <p class="ppick" id="p-pick"></p>
+      <p class="sub" id="p-locked-sub">Waiting for everyone else…</p>
+    </section>
+
+    <section id="p-result" class="pview" hidden>
+      <div class="pverdict" id="p-verdict" aria-hidden="true"></div>
+      <h1 id="p-head"></h1>
+      <p class="sub" id="p-detail"></p>
+      <p class="prank" id="p-rank"></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <p class="pfoot">Code {{ code }} · <a href="{{ url_for('home') }}">Mixer</a></p>
+
+  <script>
+    window.QUIZ = {{ {"state": url_for("quiz.api_state"), "answer": url_for("quiz.api_answer"),
+                      "join": url_for("quiz.join")} | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='quiz_play.js') }}"></script>
+</body>
+</html>

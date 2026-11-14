@@ -14,6 +14,7 @@ Pages:
   /g/<code>/screen  projector: live photo/video feed + leaderboard
   /g/<code>/admin   host controls (the host, ADMIN_EMAILS, or an admin / superadmin)
   /g/<code>/qr      printable QR code for this game
+  /quiz/new, /q/<code>/...  live quiz: master screen + phones (quiz.py)
 
 Every /g/<code>/... route runs with that game loaded (see load_game), and
 everything it reads or changes is limited to that game's players.
@@ -36,6 +37,7 @@ import auth
 import game
 import db
 import presets
+import quiz
 import sets
 import storage
 
@@ -305,6 +307,10 @@ def home():
 def join_code():
     row = game.by_code(request.args.get("code"))
     if not row:
+        # Live quizzes share the code space (quiz.create keeps them apart).
+        live = quiz.by_code(request.args.get("code"))
+        if live:
+            return redirect(url_for("quiz.join", code=live["code"]))
         return home_page(error="No game with that code — check the letters and try again.",
                          status=404)
     return redirect(url_for("game_join", code=row["code"]))
@@ -806,6 +812,7 @@ def admin_content_reset():
     return redirect(url_for("game_admin_content"))
 
 
+quiz.register(app, current_user, is_superadmin, login_redirect, now)  # /quiz/new, /q/<code>/...
 import sets_views  # noqa: E402  (registers /sets routes on app)
 
 if __name__ == "__main__":
