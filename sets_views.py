@@ -92,7 +92,8 @@ def sets_ai():
     user = current_user()
     if not user:
         return login_redirect()
-    prefs = {k: request.form.get(k, "") for k in ai_sets.FIELDS}
+    prefs = {**{k: request.form.get(k, "") for k in ai_sets.FIELDS},
+             "languages": request.form.getlist("language")}
     try:
         prefs = ai_sets.prefs_from(request.form)
         meta, pack = ai_sets.generate(prefs, user["id"], now())

@@ -22,9 +22,10 @@ import game
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 VIBES = ("Chill and friendly", "Wild and silly", "Wholesome", "Competitive", "Professional")
-LANGUAGES = ("English", "Thai", "Mix of Thai and English")
-FIELDS = {  # name: max length
-    "occasion": 200, "guests": 200, "vibe": 40, "language": 40, "interests": 200, "avoid": 200,
+LANGUAGES = ("English", "Thai", "Chinese", "Japanese", "Korean", "Vietnamese", "Indonesian",
+             "Filipino", "Hindi", "Spanish", "French", "German", "Portuguese", "Arabic")
+FIELDS = {  # text answers: name -> max length. Languages are a separate tick-list.
+    "occasion": 200, "guests": 200, "vibe": 40, "interests": 200, "avoid": 200,
 }
 
 
@@ -46,8 +47,9 @@ def prefs_from(form):
     p = {k: " ".join(str(form.get(k) or "").split())[:limit] for k, limit in FIELDS.items()}
     if p["vibe"] not in VIBES:
         p["vibe"] = VIBES[0]
-    if p["language"] not in LANGUAGES:
-        p["language"] = LANGUAGES[0]
+    # Ticked boxes, in list order; unknown values dropped; none ticked means English.
+    ticked = set(form.getlist("language")) if hasattr(form, "getlist") else set()
+    p["languages"] = [lang for lang in LANGUAGES if lang in ticked] or [LANGUAGES[0]]
     if not p["occasion"]:
         raise AIError("Tell us what the event is, so the AI knows what to make.")
     return p
@@ -67,8 +69,10 @@ Rules:
   sexuality, money, politics, body size or anything that singles someone out.
   Respect anything the host asks you to avoid.
 - Bingo squares are answerable by chatting, at most 80 characters, all different.
-- Write in the requested language. For "Mix of Thai and English", mix naturally the way
-  Thai students do.
+- Write in the requested language. If several are listed, the guests speak all of
+  them: mix them across the pack the way a multilingual group would (some squares
+  and activities in each, or a short line in one with the other alongside), so
+  nobody is left out. Keep each string within its character limit.
 - Reply with ONLY one JSON object, no prose and no code fences, in exactly this shape:
 {"title": "set name, max 40 chars", "emoji": "one emoji", "description": "who it's for, max 140 chars",
  "event_name": "max 60 chars", "square_points": 1, "line_bonus": 5, "free_square": "max 60 chars",
@@ -84,7 +88,7 @@ def prompt(p):
     lines = [f"Event: {p['occasion']}",
              f"Who's coming: {p['guests'] or 'not said'}",
              f"Vibe: {p['vibe']}",
-             f"Language: {p['language']}",
+             f"Languages: {', '.join(p['languages'])}",
              f"Interests or themes to use: {p['interests'] or 'not said'}",
              f"Avoid: {p['avoid'] or 'nothing extra'}"]
     return "Make a Mixer pack for this event.\n" + "\n".join(lines)

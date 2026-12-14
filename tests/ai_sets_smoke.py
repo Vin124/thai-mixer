@@ -88,7 +88,7 @@ def client(signed_in=True):
 
 
 ANSWERS = {"occasion": "Thai club Songkran welcome night", "guests": "40 students, half new",
-           "vibe": "Wild and silly", "language": "Mix of Thai and English",
+           "vibe": "Wild and silly", "language": ["Thai", "Japanese", "English", "Klingon"],
            "interests": "street food, water fights", "avoid": "no drinking"}
 
 anon, a = client(False), client()
@@ -118,6 +118,7 @@ check("the model is called once with the key and the answers", len(calls) == 1
       and call["path"] == "/v1/messages" and call["key"] == "test-key"
       and "Songkran welcome night" in call["body"]["messages"][0]["content"]
       and "no drinking" in call["body"]["messages"][0]["content"]
+      and "Languages: English, Thai, Japanese\n" in call["body"]["messages"][0]["content"]
       and "temperature" not in call["body"], call)
 html = r.data.decode()
 check("the editor opens prefilled with the draft", r.status_code == 200
@@ -128,7 +129,9 @@ check("extra squares are cut to 24 and the thinking block is ignored",
       "dish #24" not in html and "{ not this }" not in html)
 check("bad proof becomes photo-or-video, string points are kept",
       'value="7"' in html and html.count('<option value="either" selected') >= 1)
-check("answers stay filled in so you can redraft", 'value="40 students, half new"' in html)
+check("answers stay filled in so you can redraft", 'value="40 students, half new"' in html
+      and all(f'value="{v}" checked' in html for v in ("English", "Thai", "Japanese"))
+      and 'value="Korean" checked' not in html and "Klingon" not in html)
 check("nothing is saved until Create set", sets.library("ua") == sets.builtin_cards())
 
 pack = ai_sets.parse(reply["text"])[1]
@@ -137,6 +140,12 @@ r = a.post("/sets/new", data={"title": "Songkran Welcome Night", "emoji": "💦"
 mine = [s for s in sets.library("ua") if s["mine"]]
 check("the reviewed draft saves as a normal set", r.status_code == 302 and len(mine) == 1
       and sets.get_own(mine[0]["id"], "ua")["pack"]["roles"][0]["label"] == "พี่")
+
+a.post("/sets/ai", data={k: v for k, v in ANSWERS.items() if k != "language"})
+check("no language ticked means English", "Languages: English\n" in calls[-1]["body"]["messages"][0]["content"])
+check("the form lists more than Thai and English, as tick boxes",
+      all(f'type="checkbox" name="language" value="{v}"' in a.get("/sets/new").data.decode()
+          for v in ("Chinese", "Korean", "Spanish", "Hindi")))
 
 reply["text"] = "Sorry, I can't help with that."
 r = a.post("/sets/ai", data=ANSWERS)

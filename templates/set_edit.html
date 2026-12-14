@@ -25,12 +25,17 @@
           <label class="field"><span>Who's coming?</span>
             <input class="input" name="guests" value="{{ prefs.guests }}" maxlength="200"
                    placeholder="e.g. 40 students, half of them new, mostly grew up in Bangkok"></label>
-          <div class="set-meta-grid ai-grid">
-            <label class="field"><span>Vibe</span>
-              <select class="input" name="vibe">{% for v in vibes %}<option {% if prefs.vibe == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
-            <label class="field"><span>Language</span>
-              <select class="input" name="language">{% for v in languages %}<option {% if prefs.language == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
-          </div>
+          <label class="field"><span>Vibe</span>
+            <select class="input" name="vibe">{% for v in vibes %}<option {% if prefs.vibe == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+          {% set picked = prefs.languages or ["English"] %}
+          <fieldset class="field ai-langs">
+            <legend>Languages your guests speak <span class="hint">— tick all that apply</span></legend>
+            <div class="ai-lang-list">
+              {% for v in languages %}
+              <label class="ai-lang"><input type="checkbox" name="language" value="{{ v }}" {% if v in picked %}checked{% endif %}> {{ v }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
           <label class="field"><span>Interests or themes</span>
             <input class="input" name="interests" value="{{ prefs.interests }}" maxlength="200"
                    placeholder="e.g. street food, K-pop, Songkran, football"></label>

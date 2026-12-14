@@ -544,6 +544,14 @@ table.lb th { color: var(--muted); font-size: 13px; font-weight: 600; }
 .ai-panel summary::after { content: " ▾"; color: var(--muted); }
 .ai-panel details:not([open]) summary::after { content: " ▸"; }
 .ai-panel .sub { margin-top: 8px; }
-.ai-form .ai-grid { grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+.ai-langs { border: 0; padding: 0; margin: 0 0 14px; }
+.ai-langs legend { font-weight: 600; margin-bottom: 8px; }
+.ai-lang-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-lang {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px;
+  box-shadow: var(--raise); cursor: pointer; font-size: 14px;
+}
+.ai-lang:has(input:checked) { box-shadow: var(--inset-sm); color: var(--accent); font-weight: 600; }
+.ai-lang input { accent-color: var(--accent); }
 .ai-form .btn[disabled] { opacity: .7; cursor: progress; }
 .set-new { display: flex; flex-wrap: wrap; gap: 10px; }
