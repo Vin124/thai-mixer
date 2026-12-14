@@ -9,6 +9,7 @@ import json
 from flask import abort, redirect, render_template, request, url_for
 
 from app import app, current_user, login_redirect, now
+import ai_sets
 import presets
 import sets
 
@@ -33,9 +34,16 @@ def _starter(user_id):
     return sets.load(presets.PACKS[0]["id"], user_id)[1]
 
 
-def _editor(set_id, meta, pack, error=None, saved=False, note=None):
+def _editor(set_id, meta, pack, error=None, saved=False, note=None, prefs=None, ai_error=None,
+            ai_made=False):
     return render_template("set_edit.html", set_id=set_id, meta=meta, data=pack,
-                           error=error, saved=saved, note=note), (400 if error else 200)
+                           error=error, saved=saved, note=note, prefs=prefs or {},
+                           ai_on=ai_sets.available(), ai_error=ai_error, ai_made=ai_made,
+                           vibes=ai_sets.VIBES, languages=ai_sets.LANGUAGES), \
+        (400 if error or ai_error else 200)
+
+
+BLANK = {"title": "", "emoji": "", "description": "", "public": False}
 
 
 @app.route("/sets")
@@ -72,10 +80,27 @@ def sets_new():
                 "description": card.get("description", ""), "public": False}
         return _editor(None, meta, found[1],
                        note=f"A copy of “{found[0]}” — change anything, it won't touch the original.")
-    meta = {"title": "", "emoji": "", "description": "", "public": False}
-    return _editor(None, meta, _starter(user["id"]),
+    return _editor(None, dict(BLANK), _starter(user["id"]),
                    note=f"We've filled this in with the {presets.PACKS[0]['title']} pack so you "
                         "can see how it works — replace the squares and activities with your own.")
+
+
+@app.post("/sets/ai")
+def sets_ai():
+    """Draft a set from the questionnaire. Nothing is saved: the editor opens
+    with the draft and the person creates the set from there."""
+    user = current_user()
+    if not user:
+        return login_redirect()
+    prefs = {k: request.form.get(k, "") for k in ai_sets.FIELDS}
+    try:
+        prefs = ai_sets.prefs_from(request.form)
+        meta, pack = ai_sets.generate(prefs, user["id"], now())
+    except ai_sets.AIError as e:
+        return _editor(None, dict(BLANK), _starter(user["id"]), prefs=prefs, ai_error=str(e))
+    return _editor(None, meta, pack, prefs=prefs, ai_made=True,
+                   note="✨ The AI drafted this set from your answers. Read it over, change "
+                        "anything you like, then press Create set — nothing is saved until you do.")
 
 
 @app.route("/sets/<set_id>/edit", methods=["GET", "POST"])

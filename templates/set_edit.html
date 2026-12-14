@@ -11,6 +11,47 @@
     <h1>{{ "Edit set" if set_id else "New set" }}</h1>
     {% if note %}<p class="sub">{{ note }}</p>{% endif %}
 
+    {% if not set_id %}
+    <section class="panel ai-panel" id="ai" aria-labelledby="ai-title">
+      <details {% if not ai_made %}open{% endif %}>
+        <summary><h2 id="ai-title">✨ Build it with AI</h2></summary>
+        {% if ai_on %}
+        <p class="sub">{% if ai_made %}Not quite right? Change your answers and draft again — it replaces the set below.{% else %}Tell us about your event and the AI drafts the whole set — bingo card, challenges, performances and roles — for you to edit.{% endif %}</p>
+        {% if ai_error %}<div class="error" role="alert">{{ ai_error }}</div>{% endif %}
+        <form method="post" action="{{ url_for('sets_ai') }}" class="ai-form">
+          <label class="field"><span>What's the event?</span>
+            <input class="input" name="occasion" value="{{ prefs.occasion }}" maxlength="200" required
+                   placeholder="e.g. Thai club welcome night for new members"></label>
+          <label class="field"><span>Who's coming?</span>
+            <input class="input" name="guests" value="{{ prefs.guests }}" maxlength="200"
+                   placeholder="e.g. 40 students, half of them new, mostly grew up in Bangkok"></label>
+          <div class="set-meta-grid ai-grid">
+            <label class="field"><span>Vibe</span>
+              <select class="input" name="vibe">{% for v in vibes %}<option {% if prefs.vibe == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+            <label class="field"><span>Language</span>
+              <select class="input" name="language">{% for v in languages %}<option {% if prefs.language == v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+          </div>
+          <label class="field"><span>Interests or themes</span>
+            <input class="input" name="interests" value="{{ prefs.interests }}" maxlength="200"
+                   placeholder="e.g. street food, K-pop, Songkran, football"></label>
+          <label class="field"><span>Anything to avoid?</span>
+            <input class="input" name="avoid" value="{{ prefs.avoid }}" maxlength="200"
+                   placeholder="e.g. no drinking challenges"></label>
+          <button class="btn" type="submit" data-busy="Drafting your set… this takes up to a minute">✨ Draft my set</button>
+        </form>
+        {% else %}
+        <p class="sub">AI set building isn't switched on for this site yet — start from the example below instead.</p>
+        {% endif %}
+      </details>
+    </section>
+    <script>
+      document.querySelector(".ai-form")?.addEventListener("submit", (e) => {
+        const b = e.target.querySelector("[data-busy]");
+        b.disabled = true; b.textContent = b.dataset.busy;
+      });
+    </script>
+    {% endif %}
+
     {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
     {% if saved %}<div class="saved" role="status">✓ Saved</div>{% endif %}
 

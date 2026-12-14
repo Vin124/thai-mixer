@@ -535,3 +535,15 @@ table.lb th { color: var(--muted); font-size: 13px; font-weight: 600; }
 .ed-add:disabled { opacity: .55; }
 .set-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 24px 0 48px; }
 .set-actions form { margin: 0; }
+
+/* "Build it with AI" panel on the new-set page */
+.ai-panel { margin-bottom: 24px; border: 2px solid var(--accent); }
+.ai-panel summary { cursor: pointer; list-style: none; }
+.ai-panel summary::-webkit-details-marker { display: none; }
+.ai-panel summary h2 { display: inline; }
+.ai-panel summary::after { content: " ▾"; color: var(--muted); }
+.ai-panel details:not([open]) summary::after { content: " ▸"; }
+.ai-panel .sub { margin-top: 8px; }
+.ai-form .ai-grid { grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+.ai-form .btn[disabled] { opacity: .7; cursor: progress; }
+.set-new { display: flex; flex-wrap: wrap; gap: 10px; }
